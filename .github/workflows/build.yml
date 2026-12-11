@@ -17,7 +17,10 @@ jobs:
           java-version: '25'
 
       - name: Extract ZIP
-        run: mkdir -p project && unzip -q "$(find . -maxdepth 3 -iname '*.zip' -not -path './.git/*' | head -n 1)" -d project
+        run: ls -la && test -n "$(find . -maxdepth 3 -iname '*.zip' -not -path './.git/*')" && mkdir -p project && unzip -q "$(find . -maxdepth 3 -iname '*.zip' -not -path './.git/*' | head -n 1)" -d project
+
+      - name: Patch scissor
+        run: sed -i 's|float d = (float)Render3DEngine.getScaleFactor();|float d = (float)Module.mc.method_22683().method_4489() / Math.max(1, Module.mc.method_22683().method_4486());|' "$(find project -name Render2DEngine.java | head -n 1)"
 
       - name: Build JAR
         run: cd "$(dirname "$(find project -name gradlew | head -n 1)")" && chmod +x gradlew && ./gradlew build -x test --no-daemon
