@@ -6,7 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,8 +17,13 @@ jobs:
           java-version: '25'
 
       - name: Extract ZIP
-        run: |
-          ZIP=$(find . -maxdepth 3 -iname "*.zip" -not -path "./.git/*" | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "No zip file found. Repo contents:"
-            ls -la
+        run: mkdir -p project && unzip -q "$(find . -maxdepth 3 -iname '*.zip' -not -path './.git/*' | head -n 1)" -d project
+
+      - name: Build JAR
+        run: cd "$(dirname "$(find project -name gradlew | head -n 1)")" && chmod +x gradlew && ./gradlew build -x test --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenVCore-JAR
+          path: project/**/build/libs/*.jar
