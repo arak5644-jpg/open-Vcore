@@ -15,7 +15,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Extract ZIP
         run: |
@@ -23,21 +23,3 @@ jobs:
           if [ -z "$ZIP" ]; then
             echo "No zip file found. Repo contents:"
             ls -la
-            exit 1
-          fi
-          echo "Using: $ZIP"
-          mkdir -p project
-          unzip -q "$ZIP" -d project
-
-      - name: Build JAR
-        run: |
-          GRADLEW=$(find project -name gradlew | head -n 1)
-          cd "$(dirname "$GRADLEW")"
-          chmod +x gradlew
-          ./gradlew build -x test --no-daemon
-
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: OpenVCore-JAR
-          path: project/**/build/libs/*.jar
