@@ -15,15 +15,24 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
 
       - name: Extract ZIP
         run: |
-          unzip -q m.gk286.zip -d project
+          ZIP=$(find . -maxdepth 3 -iname "*.zip" -not -path "./.git/*" | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "No zip file found. Repo contents:"
+            ls -la
+            exit 1
+          fi
+          echo "Using: $ZIP"
+          mkdir -p project
+          unzip -q "$ZIP" -d project
 
       - name: Build JAR
         run: |
-          cd project/OpenVCore-main
+          GRADLEW=$(find project -name gradlew | head -n 1)
+          cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
           ./gradlew build -x test --no-daemon
 
@@ -31,4 +40,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OpenVCore-JAR
-          path: project/OpenVCore-main/build/libs/*.jar
+          path: project/**/build/libs/*.jar
